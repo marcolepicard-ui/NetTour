@@ -131,13 +131,13 @@ function monthly(){if(day!==5)return'';const d=dateOf(5),m=[];if(d.getDate()<=7)
 const ITEMS={order:{bags:'🗑️',tenor:'🧴',geo:'🌿',soap:'🧼',conso:'🧻',mopS:'🧽',mopX:'🧽',bulbS:'🔩',bulbB:'💡'},report:{bulb:'💡',door:'🔒',glass:'🪟',leak:'💧',lift:'🛗',tag:'🎨',truckchg:'🚛',damage:'💥',bulky:'🛋️',abuse:'😠',other:'❓'}};
 function add(k){qty[k]=(qty[k]||0)+1;render()}
 function less(k){if(--qty[k]<=0)delete qty[k];render()}
-function noted(){const r=get('rep'+dk,[]),l=r.map((e,i)=>({e,i})).filter(x=>x.e.v===view);return l.length?`<div class="card"><b>${T('noted')}</b>${l.map(({e,i})=>`<div class="row"><span>${e.ph?'📷 ':''}${e.site} : ${esc([e.it,e.note].filter(Boolean).join(' – '))}</span><button style="flex:0 0 52px" aria-label="✕" onclick="keep(()=>drop(${i}))">✕</button></div>`).join('')}</div>`:''}
-function drop(i){const r=get('rep'+dk,[]),[x]=r.splice(i,1);if(typeof x?.ph==='string')delPic(x.ph);set('rep'+dk,r);render()}
+function noted(){const r=get('rep'+dk,[]),l=r.map((e,i)=>({e,i})).filter(x=>x.e.v===view);return l.length?`<div class="card"><b>${T('noted')}</b>${l.map(({e,i})=>`<div class="row"><span>${e.ph?'📷 '+(ids(e).length>1?ids(e).length+' · ':''):''}${e.site} : ${esc([e.it,e.note].filter(Boolean).join(' – '))}</span><button style="flex:0 0 52px" aria-label="✕" onclick="keep(()=>drop(${i}))">✕</button></div>`).join('')}</div>`:''}
+function drop(i){const r=get('rep'+dk,[]),[x]=r.splice(i,1);if(x)ids(x).forEach(delPic);set('rep'+dk,r);render()}
 let edit=false,pre='',from=null;
-function go(v){view=v;qty={};photo=null;pre='';from=null;render()}
+function go(v){view=v;qty={};photos=[];pre='';from=null;render()}
 function openFor(v,id){go(v);pre=DATA.S[ordered().find(s=>s.id===id).k][0];from=id;render()}
 function done(){const id=from;go(id===null?view:'tour');if(id!==null)document.querySelector(`.stop[data-id="${id}"]`)?.scrollIntoView({block:'start'})}
-let photo=null;
+let photos=[];
 const pics={};
 const idb=new Promise(r=>{try{const q=indexedDB.open('nettour',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
 const store=async()=>(await idb)?.transaction('p','readwrite').objectStore('p');
@@ -152,15 +152,18 @@ function sendPics(t,files){navigator.clipboard?.writeText(t).catch(()=>{});const
 function recapPics(t,files,auto){if(!auto&&files.length<=10)return sendPics(t,files);
  ask('📋 '+T('recap'),t,null,true);const box=document.body.lastChild.firstChild;
  for(let i=0;i<files.length;i+=10){const g=files.slice(i,i+10),b=document.createElement('button');b.className='b fin';b.textContent=`📤 WhatsApp + ${g.length} 📷`;b.style.cssText='width:100%;margin-top:10px;font-size:1.2rem';b.onclick=()=>sendPics(i?'COMPTE RENDU (suite)':t,g);box.insertBefore(b,box.lastChild)}}
-function pick(i){const f=i.files[0];if(f)shrink(f).then(x=>{if(document.getElementById('site'))keep(()=>{photo={f:x,u:URL.createObjectURL(x)};render()})})}
+function pick(i){const l=[...i.files];i.value='';if(l.length)Promise.all(l.map(shrink)).then(x=>{if(document.getElementById('site'))keep(()=>{photos.push(...x.map(f=>({f,u:URL.createObjectURL(f)})));render()})})}
+const unpick=i=>keep(()=>{photos.splice(i,1);render()});
+const ids=e=>[].concat(e.ph||[]);
 function send(later){const site=document.getElementById('site').value,note=document.getElementById('note').value;
- const it=Object.entries(qty).map(([k,n])=>`${L.fr[k]} x${n}`).join(', ');const ph=view==='report'?photo:null;if(!it&&!note&&!ph)return;
- const id=ph&&later?Date.now()+'-'+Math.random().toString(36).slice(2,6):!!ph;if(ph&&later)savePic(id,ph.f);
- set('rep'+dk,[...get('rep'+dk,[]),{v:view,site,it,note,ph:id}]);
+ const it=Object.entries(qty).map(([k,n])=>`${L.fr[k]} x${n}`).join(', ');const ph=view==='report'?photos:[];if(!it&&!note&&!ph.length)return;
+ const id=later?ph.map(p=>{const k=Date.now()+'-'+Math.random().toString(36).slice(2,6);savePic(k,p.f);return k}):ph.length>0;
+ set('rep'+dk,[...get('rep'+dk,[]),{v:view,site,it,note,ph:ph.length?id:false}]);
  if(later){done();ask('✅',null,null);return}
- share(`${view==='order'?'COMMANDE':'SIGNALEMENT'} ${dk} ${hm()}\n${site}\n${it}\n${note}`,ph?.f);done()}
+ const msg=`${view==='order'?'COMMANDE':'SIGNALEMENT'} ${dk} ${hm()}\n${site}\n${it}\n${note}`;
+ const files=ph.map((p,i)=>new File([p.f],`photo-${i+1}.jpg`,{type:p.f.type}));if(files.length)sendPics(msg,files);else share(msg);done()}
 function recap(auto){const l=log(),o=ordered(),todo=o.filter(s=>!l[s.id]?.f).map(s=>DATA.S[s.k][0]),r=get('rep'+dk,[]);
- const files=[],ref=e=>{const f=pics[e.ph];if(!f)return e.ph?'(photo)':'';files.push(new File([f],`photo-${files.length+1}.jpg`,{type:f.type}));return`(photo ${files.length})`};
+ const files=[],ref=e=>{const n=ids(e).map(k=>pics[k]).filter(Boolean).map(f=>{files.push(new File([f],`photo-${files.length+1}.jpg`,{type:f.type}));return files.length});return n.length?`(photo ${n.join(', ')})`:e.ph?'(photo)':''};
  const part=(v,title)=>{const x=r.filter(e=>e.v===v);return x.length?`\n\n${title}\n`+x.map(e=>`• ${e.site} : ${[e.it,e.note,ref(e)].filter(Boolean).join(' – ')}`).join('\n'):''};
  let t=`COMPTE RENDU ${L.fr.days[day-1]} ${dk.split('-').reverse().join('/')}\n✅ ${o.length-todo.length}/${o.length} sites`+(todo.length?`\nPas faits : ${todo.join(', ')}`:'')+part('report','⚠️ Signalements')+part('order','📦 Matériel');
  if(!r.length)t+='\nRien à signaler 👍';if(files.length)return recapPics(t,files,typeof auto!=='undefined'&&auto);share(t,undefined,undefined,auto)}
@@ -191,7 +194,7 @@ function page(){if(view==='home')return`<div class="menu">${[['tour','🗺️','
  if(view==='leave')return title+`<div class="row">${field(T('dfrom'),'<input id="la" type="date">')}${field(T('dto'),'<input id="lb" type="date">')}</div>`+field(T('ltype'),`<select id="lt">${['paid','unpaid','other2'].map(k=>`<option value="${k}">${T(k)}</option>`).join('')}</select>`)+field(T('note'),'<input id="ln">')+`<div class="row"><button class="big go" onclick="sendLeave()">📤 ${T('ask2')}</button></div>`+list('leave',e=>`<bdi dir="ltr">${fr(e.a)} → ${fr(e.b)}</bdi> · ${e.t}`);
  const n=get('boss','');
  return title+`<div class="card"><div class="mu">${T('boss')}</div><h2>${esc(DATA.boss||'')}</h2>${n?`<div class="big" dir="ltr">${esc(n)}</div><a class="b go" style="display:flex;margin-top:8px" href="tel:${esc(n.replace(/[^\d+]/g,''))}">📞 ${T('call')}</a><a class="b fin" style="display:flex;margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${intl(n)}">💬 WhatsApp</a>`:''}<div class="row"><button onclick="setBoss()">✏️ ${T('setnum')}</button></div></div>`}
-function reset(){ask(T('reset')+' ?',null,()=>{set('log'+dk+'-'+day,{});set(okey(),null);get('rep'+dk,[]).forEach(e=>typeof e.ph==='string'&&delPic(e.ph));set('rep'+dk,[]);render()})}
+function reset(){ask(T('reset')+' ?',null,()=>{set('log'+dk+'-'+day,{});set(okey(),null);get('rep'+dk,[]).forEach(e=>ids(e).forEach(delPic));set('rep'+dk,[]);render()})}
 function ask(title,val,ok,long){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#0009;z-index:99;display:flex;align-items:flex-start;justify-content:center;padding:15vh 16px';
  d.innerHTML='<div style="background:var(--card);color:var(--tx);border-radius:14px;padding:16px;width:100%;max-width:420px"><b></b><div></div><div style="display:flex;gap:8px;margin-top:12px"><button class="b" data-n>✕</button><button class="b go" data-y>OK</button></div></div>';
  d.querySelector('b').textContent=title;let f=null;
@@ -211,7 +214,7 @@ function render(){if(!DATA){document.getElementById('app').innerHTML=`<div class
   h+=`<div class="mu"><bdi dir="ltr">${o.filter(s=>l[s.id]?.f).length} / ${o.length}</bdi></div><div class="prog"><i style="width:${o.length?100*o.filter(s=>l[s.id]?.f).length/o.length:0}%"></i></div>`+(c?'':`<div class="card big">🎉 ${T('allDone')}</div>`)+'<div id="list">'+o.map(s=>`<div class="stop" data-id="${s.id}">${card(s,c&&s.id===c.id)}</div>`).join('')+'</div>';
   h+=`<div class="row"><button class="go" onclick="recap()">📋 ${T('recap')}</button></div><div class="row"><button onclick="edit=!edit;editing=null;render()" class="${edit?'on':''}">⚙️ ${T('editTour')}</button><button onclick="reset()">🔄 ${T('reset')}</button></div>`}
  else if(view==='order'||view==='report'){const names=[...new Set(ordered().map(s=>DATA.S[s.k][0]))];
-  h+=`<h2>${T(view)}</h2><div class="row"><select id="site">${names.map(n=>`<option${n===pre?' selected':''}>${n}</option>`).join('')}</select></div><div class="grid">${Object.entries(ITEMS[view]).map(([k,i])=>`<div class="tile"><button class="${qty[k]?'on':''}" onclick="keep(()=>add('${k}'))">${i}<small>${T(k)}${qty[k]?' ×'+qty[k]:''}</small></button>${qty[k]?`<button class="minus" aria-label="−" onclick="keep(()=>less('${k}'))">−</button>`:''}</div>`).join('')}</div><div class="row"><textarea id="note" rows="3" placeholder="${T('note')}" style="width:100%;font:inherit"></textarea></div>${view==='report'?`<div class="row"><label class="ph">📷 ${T('photo')}<input type="file" accept="image/*" capture="environment" hidden onchange="pick(this)"></label><label class="ph">🖼️ ${T('gallery')}<input type="file" accept="image/*" hidden onchange="pick(this)"></label></div>${photo?`<img src="${photo.u}" alt="" style="width:100%;max-height:220px;object-fit:contain;border-radius:12px">`:''}`:''}<div class="row"><button class="big go" onclick="send(true)">✅ ${T('later')}</button></div><div class="row"><button onclick="send()">📤 ${T('now')}</button></div>${noted()}`}
+  h+=`<h2>${T(view)}</h2><div class="row"><select id="site">${names.map(n=>`<option${n===pre?' selected':''}>${n}</option>`).join('')}</select></div><div class="grid">${Object.entries(ITEMS[view]).map(([k,i])=>`<div class="tile"><button class="${qty[k]?'on':''}" onclick="keep(()=>add('${k}'))">${i}<small>${T(k)}${qty[k]?' ×'+qty[k]:''}</small></button>${qty[k]?`<button class="minus" aria-label="−" onclick="keep(()=>less('${k}'))">−</button>`:''}</div>`).join('')}</div><div class="row"><textarea id="note" rows="3" placeholder="${T('note')}" style="width:100%;font:inherit"></textarea></div>${view==='report'?`<div class="row"><label class="ph">📷 ${T('photo')}<input type="file" accept="image/*" capture="environment" hidden onchange="pick(this)"></label><label class="ph">🖼️ ${T('gallery')}<input type="file" accept="image/*" multiple hidden onchange="pick(this)"></label></div>${photos.length?`<div style="display:flex;flex-wrap:wrap;gap:14px;padding-top:8px">${photos.map((p,i)=>`<div style="position:relative;width:calc(50% - 7px)"><img src="${p.u}" alt="" style="width:100%;height:150px;object-fit:cover;border-radius:12px"><button class="minus" aria-label="✕" onclick="unpick(${i})">✕</button></div>`).join('')}</div>`:''}`:''}<div class="row"><button class="big go" onclick="send(true)">✅ ${T('later')}</button></div><div class="row"><button onclick="send()">📤 ${T('now')}</button></div>${noted()}`}
  if(!['tour','order','report'].includes(view))h+=page();
  document.getElementById('app').innerHTML=h;
  document.getElementById('nav').innerHTML=[['home','🏠'],['tour','🗺️'],['order','📦'],['report','⚠️']].map(([v,i])=>`<button class="${v===view||(v==='home'&&['ot','leave','contact'].includes(view))?'on':''}" aria-label="${T(v)}" onclick="go('${v}')">${i}<small>${T(v)}</small></button>`).join('')}
