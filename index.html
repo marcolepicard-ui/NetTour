@@ -81,7 +81,7 @@ const hm=()=>new Date().toTimeString().slice(0,5);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function mark(id,k){const l=log();l[id]={...l[id],[k]:hm()};set('log'+dk+'-'+day,l);render();
  if(k==='f')(document.querySelector('.cur')?.closest('.stop')||document.querySelector('.card.big'))?.scrollIntoView({behavior:'smooth',block:'start'});
- if(k==='f'&&ordered().every(s=>log()[s.id]?.f))recap()}
+ if(k==='f'&&ordered().every(s=>log()[s.id]?.f))recap(true)}
 function undo(id){const l=log();delete l[id];set('log'+dk+'-'+day,l);render()}
 function drag(ev,grip){ev.preventDefault();const el=grip.closest('.stop'),box=el.parentNode;let y=ev.clientY;
  document.body.classList.add('dragging');el.classList.add('lift');
@@ -98,7 +98,7 @@ function drag(ev,grip){ev.preventDefault();const el=grip.closest('.stop'),box=el
   document.querySelector(`.stop[data-id="${id}"]`).scrollIntoView({block:'center'})};
  addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end);place()}
 function code(k){ask(T('code'),get('code'+k,''),v=>{set('code'+k,v);render()})}
-function share(t,file,num){if(num!==undefined)return wa(t,null,num);const d={text:t};if(file)d.files=[file];
+function share(t,file,num,auto){if(!file){if(auto)return wa(t,null,num);const l=document.createElement('a');l.href='https://wa.me/'+(num||'')+'?text='+encodeURIComponent(t);l.target='_blank';l.rel='noopener';l.click();return}const d={text:t};if(file)d.files=[file];
  if(navigator.share&&(!file||navigator.canShare?.(d)))navigator.share(d).catch(e=>{if(e.name!=='AbortError')wa(t,file)});else wa(t,file)}
 function wa(t,file,num){ask(file?'📷 '+T('addphoto'):'WhatsApp',t,null,true);const box=document.body.lastChild.firstChild;
  const a=document.createElement('a');a.className='b fin';a.target='_blank';a.rel='noopener';a.textContent='💬 WhatsApp';a.href='https://wa.me/'+(num||'')+'?text='+encodeURIComponent(t);a.style.cssText='display:block;margin-top:10px;font-size:1.3rem;font-weight:700;background:#1f8a4c;color:#fff';
@@ -144,10 +144,10 @@ function send(later){const site=document.getElementById('site').value,note=docum
  set('rep'+dk,[...get('rep'+dk,[]),{v:view,site,it,note,ph:!!ph}]);
  if(later){done();ask('✅',null,null);return}
  share(`${view==='order'?'COMMANDE':'SIGNALEMENT'} ${dk} ${hm()}\n${site}\n${it}\n${note}`,ph?.f);done()}
-function recap(){const l=log(),o=ordered(),todo=o.filter(s=>!l[s.id]?.f).map(s=>DATA.S[s.k][0]),r=get('rep'+dk,[]);
+function recap(auto){const l=log(),o=ordered(),todo=o.filter(s=>!l[s.id]?.f).map(s=>DATA.S[s.k][0]),r=get('rep'+dk,[]);
  const part=(v,title)=>{const x=r.filter(e=>e.v===v);return x.length?`\n\n${title}\n`+x.map(e=>`• ${e.site} : ${[e.it,e.note,e.ph?'(photo)':''].filter(Boolean).join(' – ')}`).join('\n'):''};
  let t=`COMPTE RENDU ${L.fr.days[day-1]} ${dk.split('-').reverse().join('/')}\n✅ ${o.length-todo.length}/${o.length} sites`+(todo.length?`\nPas faits : ${todo.join(', ')}`:'')+part('report','⚠️ Signalements')+part('order','📦 Matériel');
- if(!r.length)t+='\nRien à signaler 👍';share(t)}
+ if(!r.length)t+='\nRien à signaler 👍';share(t,undefined,undefined,auto)}
 const intl=n=>(n||'').replace(/[^\d+]/g,'').replace(/^\+|^00/,'').replace(/^0/,'33');
 const fr=d=>d.split('-').reverse().join('/');
 const dur=m=>Math.floor(m/60)+' h '+String(m%60).padStart(2,'0');
