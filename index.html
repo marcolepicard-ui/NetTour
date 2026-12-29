@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NetTour</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0b0f17"><meta name="robots" content="noindex">
+<style>
+:root{--bg:#eef1f7;--card:#fff;--soft:#e9edf5;--tx:#111a2b;--mu:#5a667c;--ac:#3b63f6;--ac2:#6b4ef6;--ok:#12925a;--al:#d12f3f;--line:#dfe4ee;--sh:0 1px 2px #0b163014,0 8px 24px #0b163012}
+@media(prefers-color-scheme:dark){:root{--bg:#0b0f17;--card:#151b27;--soft:#202838;--tx:#eef2fa;--mu:#97a3ba;--ac:#5b7cff;--ac2:#8a63ff;--ok:#1fa86a;--al:#ff6b78;--line:#263044;--sh:0 8px 24px #0006}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0 auto;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx);padding:12px 12px 108px;max-width:560px}
+button,select,a.b,.ph,input,textarea{font:inherit;color:var(--tx)}
+button,a.b,.ph{border:0;border-radius:16px;min-height:48px;padding:11px 12px;background:var(--soft);font-weight:600;cursor:pointer;text-decoration:none;text-align:center;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .08s,filter .15s}
+button:active,a.b:active,.ph:active{transform:scale(.95);filter:brightness(1.1)}
+.row{display:flex;gap:8px;margin:10px 0;align-items:center}.row>*{flex:1;min-width:0}
+.seg{gap:4px;padding:4px;background:var(--card);border-radius:18px;box-shadow:var(--sh);margin:8px 0}
+.seg button{background:transparent;border-radius:14px;min-height:42px;padding:8px 4px;color:var(--mu)}
+.on,.go{background:linear-gradient(135deg,var(--ac),var(--ac2))!important;color:#fff!important}
+.on{box-shadow:0 4px 14px #4b5cf655}
+.fin{background:linear-gradient(135deg,var(--ok),#0f9f8f)!important;color:#fff!important}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;margin:12px 0;box-shadow:var(--sh)}
+.cur{border:2px solid var(--ac);box-shadow:0 0 0 4px #5b7cff26,var(--sh)}.done{opacity:.45}
+h2{margin:0;font-size:1.45rem;letter-spacing:-.02em}.mu{color:var(--mu);font-size:.9rem}
+.prog{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin:6px 0}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{background:var(--soft);border-radius:14px;padding:8px 12px;font-size:1.15rem;font-weight:800;text-transform:uppercase}
+.lab{font-size:1.25rem;font-weight:800;text-transform:uppercase}.Y{background:#ffd60a;color:#141414}.B{background:#1667d9;color:#fff}
+.al{color:var(--al);font-weight:700;margin:4px 0}.big{font-size:1.25rem;font-weight:800;padding:18px;min-height:64px}
+.stop,.card.big{scroll-margin-top:10px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px}.grip{touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;font-size:1.5rem;background:var(--soft);border-radius:14px;padding:8px 16px}
+.dragging{user-select:none;-webkit-user-select:none}.dragging .card>:not(.head){display:none}.dragging .stop>.mu{display:none}.dragging .card{margin:6px 0;padding:10px 18px}.lift{position:relative;z-index:5}.lift .card{border:2px solid var(--ac);box-shadow:0 12px 30px #0008}
+.tools button{background:transparent;border:1px solid var(--line);min-height:44px}
+nav{position:fixed;bottom:8px;left:8px;right:8px;max-width:544px;margin:auto;display:flex;gap:4px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--sh)}
+nav button{flex:1;background:transparent;font-size:1.45rem;padding:6px;line-height:1.1;border-radius:18px}nav small{display:block;font-size:.72rem;font-weight:700}
+.tile{position:relative;display:grid}.grid .tile .minus{position:absolute;top:-6px;right:-4px;width:44px;height:44px;min-height:0;padding:0;font-size:1.7rem;line-height:1;background:var(--al);color:#fff;border-radius:50%}
+#splash{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;animation:out .4s 1.4s forwards}
+#splash .nm{font-size:2.4rem;font-weight:900;letter-spacing:-.03em}#splash em{font-style:normal;color:var(--ac)}
+#splash svg{animation:pop .5s cubic-bezier(.2,1.5,.4,1)}#splash .mv{animation:in .6s .15s both ease-out}#splash .tw{transform-box:fill-box;transform-origin:center;animation:tw .5s .6s both}#splash .t2{animation-delay:.8s}
+@keyframes pop{from{transform:scale(.6);opacity:0}}@keyframes in{from{transform:translateX(-22px);opacity:0}}@keyframes tw{from{transform:scale(0) rotate(-90deg)}}@keyframes out{to{opacity:0;visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#splash,#splash *{animation-duration:.01s!important}#splash{animation-delay:1.2s}}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.menu button{min-height:140px;border-radius:26px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);font-size:1.05rem;font-weight:800}.menu i{font-style:normal;font-size:3rem;margin-bottom:8px}
+.f{display:block;margin:10px 0;min-width:0}.f span{display:block;color:var(--mu);font-size:.85rem;font-weight:700;margin:0 0 4px 4px}.f input,.f select{width:100%;min-height:52px}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.grid button{font-size:2rem;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);border-radius:20px;padding:14px 4px}.grid button.on{border-color:transparent}.grid small{display:block;font-size:.8rem}
+select,textarea,input{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.ph{padding:18px}.grid button small{margin-top:2px}
+</style></head><body>
+<div id="splash" dir="ltr" onclick="this.remove()">
+<svg viewBox="0 0 120 120" width="150" height="150" role="img" aria-label="NetTour">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b63f6"/><stop offset="1" stop-color="#7a4ef6"/></linearGradient></defs>
+<rect width="120" height="120" rx="30" fill="url(#g)"/>
+<g class="mv"><path d="M42 36 L76 60 L42 84" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M16 48h16M12 60h26M16 72h16" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/></g>
+<path class="tw" d="M92 18 Q94.5 31.500 108 34 Q94.500 36.500 92 50 Q89.500 36.500 76 34 Q89.500 31.500 92 18Z" fill="#ffd60a"/>
+<path class="tw t2" d="M94 76 Q95.500 84.500 104 86 Q95.500 87.500 94 96 Q92.500 87.500 84 86 Q92.500 84.500 94 76Z" fill="#fff"/>
+</svg><div class="nm">Net<em>Tour</em></div></div>
+<div id="app"></div><nav id="nav"></nav>
+<script>
+let DATA=null;try{DATA=JSON.parse(localStorage.getItem('data'))}catch(e){}
+const L={
+fr:{home:'Accueil',ot:'Heures supplémentaires',leave:'Congés',contact:'Contact',date:'Date',hours:'Heures',mins:'Minutes',reason:'Motif / chantier',add:'Ajouter',total:'Semaine',dfrom:'Du',dto:'Au',ltype:'Type',paid:'Congés payés',unpaid:'Sans solde',other2:'Autre',boss:'Responsable',number:'Numéro',setnum:'Enregistrer le numéro',call:'Appeler',ask2:'Envoyer la demande',hist:'Déjà noté',recap:'Compte rendu du jour',later:'Noter',noted:'Noté aujourd’hui',now:'Envoyer tout de suite',editTour:'Modifier la tournée',glass:'Vitre cassée',leak:'Fuite d’eau',lift:'Ascenseur',tag:'Tag',photo:'Photo',gallery:'Galerie',copy:'Copier',addphoto:'Ajoute la photo dans WhatsApp',me:'moi',mate:'collègue',normal:'Normal',summer:'Été',edit:'Modifier',ttime:'Heure du camion',restore:'Revenir au départ',truckchg:'Horaire du camion changé',full:'Complet',halls:'Halls',office:'Bureaux',wc:'Sanitaires',outY:'SORTIR jaunes',outB:'SORTIR bleues',inY:'RENTRER jaunes',inB:'RENTRER bleues',local:'Local poubelles',drop:'Déposer le collègue',supply:'Linge et matériel',truck:'Camion aujourd’hui',arrive:'Arrivé',finish:'Fini',go:'Y aller',next:'Suivant',late:'En retard',early:'Pas avant',before:'Avant',code:'Code',order:'Matériel',report:'Signaler',tour:'Tournée',send:'Envoyer',times:'Heures',reset:'Remettre à zéro',allDone:'Tournée terminée',undo:'Annuler',note:'Note',bags:'Sacs poubelle',bulbS:'Ampoule à vis',bulbB:'Ampoule baïonnette',conso:'Consommables',mopS:'Lavage au sol standard',mopX:'Lavage au sol XL',tenor:'Actif Ténor',geo:'Geo Bio',paper:'Papier WC',soap:'Savon',towel:'Essuie-mains',floor:'Produit sol',mop:'Serpillière',bulb:'Ampoule',door:'Porte / serrure',damage:'Dégât',bulky:'Encombrants',abuse:'Incivilité',other:'Autre',monthly:'Ce mois-ci',days:['Lun','Mar','Mer','Jeu','Ven']},
+pt:{home:'Início',ot:'Horas extra',leave:'Férias',contact:'Contacto',date:'Data',hours:'Horas',mins:'Minutos',reason:'Motivo / local',add:'Adicionar',total:'Semana',dfrom:'De',dto:'Até',ltype:'Tipo',paid:'Férias pagas',unpaid:'Sem vencimento',other2:'Outro',boss:'Responsável',number:'Número',setnum:'Guardar número',call:'Ligar',ask2:'Enviar pedido',hist:'Já anotado',recap:'Resumo do dia',later:'Anotar',noted:'Anotado hoje',now:'Enviar já',editTour:'Alterar a ronda',glass:'Vidro partido',leak:'Fuga de água',lift:'Elevador',tag:'Graffiti',photo:'Foto',gallery:'Galeria',copy:'Copiar',addphoto:'Junta a foto no WhatsApp',me:'eu',mate:'colega',normal:'Normal',summer:'Verão',edit:'Alterar',ttime:'Hora do camião',restore:'Repor',truckchg:'Horário do camião mudou',full:'Completo',halls:'Entradas',office:'Escritórios',wc:'Sanitários',outY:'PÔR FORA amarelos',outB:'PÔR FORA azuis',inY:'RECOLHER amarelos',inB:'RECOLHER azuis',local:'Sala do lixo',drop:'Deixar o colega',supply:'Roupa e material',truck:'Camião hoje',arrive:'Cheguei',finish:'Feito',go:'Ir',next:'Seguinte',late:'Atrasado',early:'Não antes das',before:'Antes das',code:'Código',order:'Material',report:'Avisar',tour:'Ronda',send:'Enviar',times:'Horas',reset:'Recomeçar',allDone:'Ronda terminada',undo:'Anular',note:'Nota',bags:'Sacos do lixo',bulbS:'Lâmpada de rosca',bulbB:'Lâmpada baioneta',conso:'Consumíveis',mopS:'Lavagem do chão normal',mopX:'Lavagem do chão XL',tenor:'Actif Ténor',geo:'Geo Bio',paper:'Papel higiénico',soap:'Sabão',towel:'Toalhas de papel',floor:'Produto de chão',mop:'Esfregona',bulb:'Lâmpada',door:'Porta / fechadura',damage:'Estrago',bulky:'Monos',abuse:'Desrespeito',other:'Outro',monthly:'Este mês',days:['Seg','Ter','Qua','Qui','Sex']},
+ro:{home:'Acasă',ot:'Ore suplimentare',leave:'Concedii',contact:'Contact',date:'Data',hours:'Ore',mins:'Minute',reason:'Motiv / loc',add:'Adaugă',total:'Săptămâna',dfrom:'De la',dto:'Până la',ltype:'Tip',paid:'Concediu plătit',unpaid:'Fără plată',other2:'Altul',boss:'Responsabil',number:'Număr',setnum:'Salvează numărul',call:'Sună',ask2:'Trimite cererea',hist:'Deja notat',recap:'Raportul zilei',later:'Notează',noted:'Notat azi',now:'Trimite acum',editTour:'Modifică turul',glass:'Geam spart',leak:'Scurgere de apă',lift:'Lift',tag:'Graffiti',photo:'Poză',gallery:'Galerie',copy:'Copiază',addphoto:'Adaugă poza în WhatsApp',me:'eu',mate:'coleg',normal:'Normal',summer:'Vară',edit:'Modifică',ttime:'Ora camionului',restore:'Revino la început',truckchg:'Orarul camionului s-a schimbat',full:'Complet',halls:'Holuri',office:'Birouri',wc:'Toalete',outY:'SCOATE galbene',outB:'SCOATE albastre',inY:'ADU înapoi galbene',inB:'ADU înapoi albastre',local:'Camera de gunoi',drop:'Lasă colegul',supply:'Lenjerie și materiale',truck:'Camionul vine azi',arrive:'Am ajuns',finish:'Gata',go:'Traseu',next:'Următorul',late:'Întârziere',early:'Nu înainte de',before:'Înainte de',code:'Cod',order:'Materiale',report:'Semnalează',tour:'Tur',send:'Trimite',times:'Ore',reset:'De la început',allDone:'Tur terminat',undo:'Anulează',note:'Notă',bags:'Saci de gunoi',bulbS:'Bec cu filet',bulbB:'Bec baionetă',conso:'Consumabile',mopS:'Spălare podea standard',mopX:'Spălare podea XL',tenor:'Actif Ténor',geo:'Geo Bio',paper:'Hârtie igienică',soap:'Săpun',towel:'Prosoape de hârtie',floor:'Soluție pentru podea',mop:'Mop',bulb:'Bec',door:'Ușă / yală',damage:'Stricăciune',bulky:'Obiecte voluminoase',abuse:'Lipsă de respect',other:'Altceva',monthly:'Luna aceasta',days:['Lun','Mar','Mie','Joi','Vin']},
+ar:{home:'الرئيسية',ot:'ساعات إضافية',leave:'الإجازات',contact:'اتصال',date:'التاريخ',hours:'ساعات',mins:'دقائق',reason:'السبب / الموقع',add:'أضف',total:'الأسبوع',dfrom:'من',dto:'إلى',ltype:'النوع',paid:'إجازة مدفوعة',unpaid:'بدون أجر',other2:'أخرى',boss:'المسؤول',number:'الرقم',setnum:'احفظ الرقم',call:'اتصل',ask2:'أرسل الطلب',hist:'سبق تسجيله',recap:'تقرير اليوم',later:'سجّل',noted:'سُجّل اليوم',now:'أرسل الآن',editTour:'تعديل الجولة',glass:'زجاج مكسور',leak:'تسرب ماء',lift:'المصعد',tag:'كتابة على الجدران',photo:'صورة',gallery:'المعرض',copy:'نسخ',addphoto:'أضف الصورة في واتساب',me:'أنا',mate:'الزميل',normal:'عادي',summer:'الصيف',edit:'تعديل',ttime:'وقت الشاحنة',restore:'استرجاع الأصل',truckchg:'تغير وقت الشاحنة',full:'تنظيف كامل',halls:'المداخل',office:'المكاتب',wc:'دورات المياه',outY:'أخرج الصفراء',outB:'أخرج الزرقاء',inY:'أدخل الصفراء',inB:'أدخل الزرقاء',local:'غرفة القمامة',drop:'أوصل الزميل',supply:'الغسيل والمعدات',truck:'الشاحنة تمر اليوم',arrive:'وصلت',finish:'انتهيت',go:'الطريق',next:'التالي',late:'متأخر',early:'ليس قبل',before:'قبل',code:'الرمز',order:'المعدات',report:'تبليغ',tour:'الجولة',send:'إرسال',times:'الأوقات',reset:'البدء من جديد',allDone:'انتهت الجولة',undo:'تراجع',note:'ملاحظة',bags:'أكياس القمامة',bulbS:'مصباح بقلاووظ',bulbB:'مصباح بايونيت',conso:'مستهلكات',mopS:'غسل الأرضية عادي',mopX:'غسل الأرضية XL',tenor:'Actif Ténor',geo:'Geo Bio',paper:'ورق المرحاض',soap:'صابون',towel:'مناشف ورقية',floor:'منظف الأرضية',mop:'ممسحة',bulb:'مصباح',door:'باب / قفل',damage:'تلف',bulky:'أغراض كبيرة',abuse:'سوء معاملة',other:'أخرى',monthly:'هذا الشهر',days:['إثن','ثلا','أرب','خمي','جمع']}};
+const IC={full:'🧹',halls:'🚪',office:'🏢',wc:'🚻',outY:'🗑️⬆️',outB:'🗑️⬆️',inY:'🗑️⬇️',inB:'🗑️⬇️',local:'♻️',drop:'🚐',supply:'📦'};
+let mem={};
+const get=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):(mem[k]??d)}catch(e){return mem[k]??d}};
+const set=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const now=new Date(),dk=now.toLocaleDateString('sv');
+let lang=get('lang','fr'),view='home',day=(now.getDay()>=1&&now.getDay()<=5)?now.getDay():1,qty={},season=get('season','n'),editing=null;
+const T=k=>L[lang][k];
+const week=d=>{const x=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));x.setUTCDate(x.getUTCDate()+4-(x.getUTCDay()||7));return Math.ceil(((x-Date.UTC(x.getUTCFullYear(),0,1))/864e5+1)/7)};
+const dateOf=n=>{const d=new Date(now);d.setDate(d.getDate()+(n-d.getDay()+7)%7);return d};
+const stops=()=>{const n={};return DATA.D[day].map((s,i)=>{n[s.k]=(n[s.k]||0)+1;const key='edit-'+season+day+s.k+n[s.k],e=get(key,null);return{...s,...e,id:i,key,edited:!!e}}).filter(s=>(!s.odd||week(dateOf(day))%2)&&(!s.summer||season==='e'))};
+const okey=()=>'order'+season+day;
+function change(id,f){const s=stops().find(x=>x.id===id),e={t:[...s.t],truck:s.truck||'',tt:s.tt||''};f(e);set(s.key,e);render()}
+function toggle(id,k){change(id,e=>{e.t=e.t.includes(k)?e.t.filter(x=>x!==k):[...e.t,k]})}
+function restore(id){set(stops().find(x=>x.id===id).key,null);render()}
+function setSeason(v){season=v;set('season',v);editing=null;render()}
+function panel(s){return `<div class="chips">${Object.keys(IC).map(k=>`<button class="${s.t.includes(k)?'on':''}" onclick="toggle(${s.id},'${k}')">${IC[k]} ${k.endsWith('Y')?'🟨':k.endsWith('B')?'🟦':''} ${T(k)}</button>`).join('')}</div><div class="row">🚛 ${['','Y','B'].map(v=>`<button class="${(s.truck||'')===v?'on':''}" onclick="change(${s.id},e=>e.truck='${v}')">${{'':'✖️',Y:'🟨',B:'🟦'}[v]}</button>`).join('')}</div><div class="row">${T('ttime')}<input type="time" value="${s.tt||''}" onchange="change(${s.id},e=>e.tt=this.value)" style="font:inherit;padding:8px"></div>${s.edited?`<div class="row"><button onclick="restore(${s.id})">♻️ ${T('restore')}</button></div>`:''}`}
+function ordered(){const l=stops(),o=get(okey(),null);return o?o.map(i=>l.find(s=>s.id===i)).filter(Boolean).concat(l.filter(s=>!o.includes(s.id))):l}
+const log=()=>get('log'+dk+'-'+day,{});
+const hm=()=>new Date().toTimeString().slice(0,5);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function mark(id,k){const l=log();l[id]={...l[id],[k]:hm()};set('log'+dk+'-'+day,l);render();
+ if(k==='f')(document.querySelector('.cur')?.closest('.stop')||document.querySelector('.card.big'))?.scrollIntoView({behavior:'smooth',block:'start'});
+ if(k==='f'&&ordered().every(s=>log()[s.id]?.f))recap()}
+function undo(id){const l=log();delete l[id];set('log'+dk+'-'+day,l);render()}
+function drag(ev,grip){ev.preventDefault();const el=grip.closest('.stop'),box=el.parentNode;let y=ev.clientY;
+ document.body.classList.add('dragging');el.classList.add('lift');
+ // les cartes se replient : on garde la carte tenue sous le doigt
+ scrollBy(0,el.getBoundingClientRect().top-(y-30));
+ const place=()=>{el.style.transform='';let p,n;
+  while((p=el.previousElementSibling)&&y<p.getBoundingClientRect().top+p.offsetHeight/2)box.insertBefore(p,el.nextSibling);
+  while((n=el.nextElementSibling)&&y>n.getBoundingClientRect().top+n.offsetHeight/2)box.insertBefore(n,el);
+  el.style.transform=`translateY(${y-30-el.getBoundingClientRect().top}px)`};
+ const auto=setInterval(()=>{const d=y<70?-10:y>innerHeight-130?10:0;if(d){scrollBy(0,d);place()}},16);
+ const mv=e=>{y=e.clientY;place()};
+ const end=()=>{clearInterval(auto);removeEventListener('pointermove',mv);removeEventListener('pointerup',end);removeEventListener('pointercancel',end);
+  const id=+el.dataset.id;set(okey(),[...box.children].map(c=>+c.dataset.id));document.body.classList.remove('dragging');render();
+  document.querySelector(`.stop[data-id="${id}"]`).scrollIntoView({block:'center'})};
+ addEventListener('pointermove',mv);addEventListener('pointerup',end);addEventListener('pointercancel',end);place()}
+function code(k){ask(T('code'),get('code'+k,''),v=>{set('code'+k,v);render()})}
+function share(t,file,num){if(num!==undefined)return wa(t,null,num);const d={text:t};if(file)d.files=[file];
+ if(navigator.share&&(!file||navigator.canShare?.(d)))navigator.share(d).catch(e=>{if(e.name!=='AbortError')wa(t,file)});else wa(t,file)}
+function wa(t,file,num){ask(file?'📷 '+T('addphoto'):'WhatsApp',t,null,true);const box=document.body.lastChild.firstChild;
+ const a=document.createElement('a');a.className='b fin';a.target='_blank';a.rel='noopener';a.textContent='💬 WhatsApp';a.href='https://wa.me/'+(num||'')+'?text='+encodeURIComponent(t);a.style.cssText='display:block;margin-top:10px;font-size:1.3rem;font-weight:700;background:#1f8a4c;color:#fff';
+ const c=document.createElement('button');c.className='b';c.textContent='📋 '+T('copy');c.style.cssText='width:100%;margin-top:8px';c.onclick=()=>navigator.clipboard?.writeText(t).then(()=>c.textContent='✅',()=>{});
+ box.insertBefore(a,box.lastChild);box.insertBefore(c,box.lastChild)}
+function nav2(k){const[n,a]=DATA.S[k],q=encodeURIComponent(a),d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#0009;z-index:99;display:flex;align-items:flex-end;justify-content:center;padding:12px';
+ const lk=(t,u)=>`<a class="b" target="_blank" rel="noopener" href="${u}" style="display:flex;margin-top:10px;font-size:1.3rem;min-height:64px">${t}</a>`;
+ d.innerHTML=`<div style="background:var(--card);border-radius:24px;padding:18px;width:100%;max-width:520px"><b></b>${lk('🗺️ Google Maps','https://www.google.com/maps/dir/?api=1&destination='+q)}${lk('🚗 Waze','https://waze.com/ul?q='+q+'&navigate=yes')}<button data-x style="width:100%;margin-top:14px">✕</button></div>`;
+ d.querySelector('b').textContent=n;d.onclick=e=>{if(e.target===d||e.target.closest('a,[data-x]'))setTimeout(()=>d.remove(),0)};document.body.appendChild(d)}
+function speak(id){const s=ordered().find(x=>x.id===id),u=new SpeechSynthesisUtterance(DATA.S[s.k][0]+'. '+s.t.map(k=>T(k)+' '+lab(s,k)).join('. '));u.lang={fr:'fr-FR',pt:'pt-PT',ro:'ro-RO',ar:'ar-SA'}[lang];speechSynthesis.cancel();speechSynthesis.speak(u)}
+const lab=(s,k)=>(s.lab?.[k]||'').replace(/\{(\w+)\}/g,(m,x)=>T(x));
+// trajets mesurés, en minutes : [normal, été]
+const TRIP=()=>DATA.trip||{};
+const trip=s=>{const o=ordered(),p=o[o.findIndex(x=>x.id===s.id)-1];if(!p)return'';const m=TRIP()[[p.k,s.k].sort().join('-')];return m?`<div class="mu">🚐 <bdi dir="ltr">${DATA.S[p.k][0]} → ${m[season==='e'?1:0]} min</bdi></div>`:''};
+function card(s,cur){const[n,a]=DATA.S[s.k],l=log()[s.id]||{},t=hm(),today=day===now.getDay();
+ let h=trip(s)+`<div class="card ${cur?'cur':''} ${l.f?'done':''}"><div class="head"><h2>${l.f?'✅ ':''}${n}${s.edited?' ✏️':''}</h2><span class="grip" role="button" aria-label="↕" onpointerdown="drag(event,this)">☰</span></div><div class="chips">`+s.t.map(k=>`<span class="chip ${k.endsWith('Y')?'Y':k.endsWith('B')?'B':''}">${IC[k]} ${T(k)} <bdi class="lab">${lab(s,k)}</bdi></span>`).join('')+'</div>';
+ if(s.dur)h+=`<div>⏱️ <bdi dir="ltr">${s.dur}</bdi></div>`;
+ if(s.truck)h+=`<div class="al">🚛 ${T('truck')} (${s.truck==='Y'?'🟨':'🟦'})</div>`;
+ if(s.tt)h+=`<div class="al">🚛 ${T('ttime')} : <bdi dir="ltr">${s.tt}</bdi></div>`;
+ const lim=s.tt||s.before||s.end;
+ if(s.at)h+=`<div>⏰ <bdi dir="ltr">${s.at}${s.end?' – '+s.end:''}</bdi></div>`;
+ if(s.before)h+=`<div class="al">⏰ ${T('before')} ${s.before}</div>`;
+ if(s.notbefore)h+=`<div class="al">⛔ ${T('early')} ${s.notbefore}</div>`;
+ if(cur&&today&&lim&&t>lim)h+=`<div class="al">⚠️ ${T('late')}</div>`;
+ if(s.d)h+=`<div class="mu" lang="fr" dir="ltr">${s.d}</div>`;
+ if(l.a)h+=`<div class="mu">🕒 <bdi dir="ltr">${l.a} → ${l.f||'…'}</bdi></div>`;
+ if(cur){const c=get('code'+s.k,'');h+=(a?`<div class="mu" dir="ltr">📍 ${a}</div>`:'')+`<div class="row">${a?`<button class="go" onclick="nav2('${s.k}')">🧭 ${T('go')}</button>`:''}<button onclick="code('${s.k}')">🔑 ${c?esc(c):T('code')}</button><button onclick="speak(${s.id})">🔊</button></div><div class="row">${l.a?`<button class="big fin" onclick="mark(${s.id},'f')">✅ ${T('finish')}</button>`:`<button class="big go" onclick="mark(${s.id},'a')">📍 ${T('arrive')}</button>`}</div>`}
+ h+=`<div class="row tools">${l.a?`<button onclick="undo(${s.id})">↩️ ${T('undo')}</button>`:''}<button onclick="openFor('order',${s.id})">📦 ${T('order')}</button><button onclick="openFor('report',${s.id})">⚠️ ${T('report')}</button>${edit?`<button aria-label="${T('edit')}" onclick="editing=editing===${s.id}?null:${s.id};render()">✏️</button>`:''}</div>${editing===s.id?panel(s):''}</div>`;return h}
+function monthly(){if(day!==5)return'';const d=dateOf(5),m=[];if(d.getDate()<=7)m.push(DATA.monthly.scrub[lang]);if(new Date(+d+7*864e5).getMonth()!==d.getMonth())m.push(DATA.monthly.cellar[lang]);return m.length?`<div class="card al">📅 ${T('monthly')} : ${m.join(' · ')}</div>`:''}
+const ITEMS={order:{bags:'🗑️',tenor:'🧴',geo:'🌿',soap:'🧼',conso:'🧻',mopS:'🧽',mopX:'🧽',bulbS:'🔩',bulbB:'💡'},report:{bulb:'💡',door:'🔒',glass:'🪟',leak:'💧',lift:'🛗',tag:'🎨',truckchg:'🚛',damage:'💥',bulky:'🛋️',abuse:'😠',other:'❓'}};
+function add(k){qty[k]=(qty[k]||0)+1;render()}
+function less(k){if(--qty[k]<=0)delete qty[k];render()}
+function noted(){const r=get('rep'+dk,[]),l=r.map((e,i)=>({e,i})).filter(x=>x.e.v===view);return l.length?`<div class="card"><b>${T('noted')}</b>${l.map(({e,i})=>`<div class="row"><span>${e.site} : ${esc([e.it,e.note].filter(Boolean).join(' – ')||'📷')}</span><button style="flex:0 0 52px" aria-label="✕" onclick="keep(()=>drop(${i}))">✕</button></div>`).join('')}</div>`:''}
+function drop(i){const r=get('rep'+dk,[]);r.splice(i,1);set('rep'+dk,r);render()}
+let edit=false,pre='',from=null;
+function go(v){view=v;qty={};photo=null;pre='';from=null;render()}
+function openFor(v,id){go(v);pre=DATA.S[ordered().find(s=>s.id===id).k][0];from=id;render()}
+function done(){const id=from;go(id===null?view:'tour');if(id!==null)document.querySelector(`.stop[data-id="${id}"]`)?.scrollIntoView({block:'start'})}
+let photo=null;
+function pick(i){const f=i.files[0];if(f)keep(()=>{photo={f,u:URL.createObjectURL(f)};render()})}
+function send(later){const site=document.getElementById('site').value,note=document.getElementById('note').value;
+ const it=Object.entries(qty).map(([k,n])=>`${L.fr[k]} x${n}`).join(', ');const ph=view==='report'?photo:null;if(!it&&!note&&!ph)return;
+ set('rep'+dk,[...get('rep'+dk,[]),{v:view,site,it,note,ph:!!ph}]);
+ if(later){done();ask('✅',null,null);return}
+ share(`${view==='order'?'COMMANDE':'SIGNALEMENT'} ${dk} ${hm()}\n${site}\n${it}\n${note}`,ph?.f);done()}
+function recap(){const l=log(),o=ordered(),todo=o.filter(s=>!l[s.id]?.f).map(s=>DATA.S[s.k][0]),r=get('rep'+dk,[]);
+ const part=(v,title)=>{const x=r.filter(e=>e.v===v);return x.length?`\n\n${title}\n`+x.map(e=>`• ${e.site} : ${[e.it,e.note,e.ph?'(photo)':''].filter(Boolean).join(' – ')}`).join('\n'):''};
+ let t=`COMPTE RENDU ${L.fr.days[day-1]} ${dk.split('-').reverse().join('/')}\n✅ ${o.length-todo.length}/${o.length} sites`+(todo.length?`\nPas faits : ${todo.join(', ')}`:'')+part('report','⚠️ Signalements')+part('order','📦 Matériel');
+ if(!r.length)t+='\nRien à signaler 👍';share(t)}
+const intl=n=>(n||'').replace(/[^\d+]/g,'').replace(/^\+|^00/,'').replace(/^0/,'33');
+const fr=d=>d.split('-').reverse().join('/');
+const dur=m=>Math.floor(m/60)+' h '+String(m%60).padStart(2,'0');
+const val=id=>document.getElementById(id).value;
+function addOt(){const m=(+val('oh')||0)*60+(+val('om')||0);if(m<=0||!val('od'))return;set('ot',[...get('ot',[]),{d:val('od'),m,r:val('or')}]);render()}
+function delRow(k,i){ask('✕ ?',null,()=>{const l=get(k,[]);l.splice(i,1);set(k,l);render()})}
+// semaine du lundi au dimanche
+const monday=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()-(x.getDay()+6)%7);return x.toLocaleDateString('sv')};
+const sunday=m=>{const x=new Date(m+'T12:00');x.setDate(x.getDate()+6);return x.toLocaleDateString('sv')};
+const sum=l=>l.reduce((a,e)=>a+e.m,0);
+const weekName=m=>`${fr(m).slice(0,5)} → ${fr(sunday(m)).slice(0,5)}`;
+function sendOt(m){const l=get('ot',[]).filter(e=>monday(e.d)===m).sort((a,b)=>a.d.localeCompare(b.d));if(!l.length)return;
+ share(`HEURES SUPPLÉMENTAIRES semaine ${week(new Date(m+'T12:00'))} (${weekName(m)})\n`+l.map(e=>`• ${fr(e.d)} : ${dur(e.m)}${e.r?' – '+e.r:''}`).join('\n')+`\nTotal : ${dur(sum(l))}`,null,intl(get('boss','')))}
+function weeks(){const l=get('ot',[]).map((e,i)=>({e,i})),cur=monday(dk),ms=[...new Set([cur,...l.map(x=>monday(x.e.d))])].sort().reverse();
+ return ms.map(m=>{const w=l.filter(x=>monday(x.e.d)===m).sort((a,b)=>a.e.d.localeCompare(b.e.d));return `<div class="card ${m===cur?'cur':''}"><b>${T('total')} ${week(new Date(m+'T12:00'))} · <bdi dir="ltr">${weekName(m)}</bdi></b><div class="big" dir="ltr">${dur(sum(w.map(x=>x.e)))}</div>${w.map(({e,i})=>`<div class="row"><span><bdi dir="ltr">${fr(e.d).slice(0,5)} · ${dur(e.m)}</bdi> ${esc(e.r||'')}</span><button style="flex:0 0 52px" aria-label="✕" onclick="delRow('ot',${i})">✕</button></div>`).join('')}${w.length?`<div class="row"><button onclick="sendOt('${m}')">📤 ${T('send')}</button></div>`:''}</div>`}).join('')}
+function sendLeave(){const a=val('la'),b=val('lb')||a;if(!a||b<a)return;const t={paid:'congés payés',unpaid:'congé sans solde',other2:'autre absence'}[val('lt')],n=val('ln');
+ set('leave',[...get('leave',[]),{a,b,t}]);render();
+ share(`Bonjour, je souhaite poser des ${t==='congés payés'?'congés payés':'jours ('+t+')'} du ${fr(a)} au ${fr(b)}.${n?'\n'+n:''}\nMerci`,null,intl(get('boss','')))}
+function setBoss(){ask(T('number'),get('boss',''),v=>{set('boss',v.trim());render()})}
+const field=(l,c)=>`<label class="f"><span>${l}</span>${c}</label>`;
+const list=(k,fmt)=>{const l=get(k,[]);return l.length?`<div class="card"><b>${T('hist')}</b>${l.map((e,i)=>({e,i})).reverse().map(({e,i})=>`<div class="row"><span>${fmt(e)}</span><button style="flex:0 0 52px" aria-label="✕" onclick="delRow('${k}',${i})">✕</button></div>`).join('')}</div>`:''};
+function page(){if(view==='home')return`<div class="menu">${[['tour','🗺️','tour'],['ot','⏱️','ot'],['leave','🌴','leave'],['contact','📞','contact']].map(([v,i,k])=>`<button onclick="go('${v}')"><i>${i}</i>${T(k)}</button>`).join('')}</div>${picker('Changer de tournée')}`;
+ const title=`<h2>${T(view)}</h2>`;
+ if(view==='ot'){return title+field(T('date'),`<input id="od" type="date" value="${dk}">`)+`<div class="row">${field(T('hours'),'<input id="oh" type="number" inputmode="numeric" min="0" placeholder="0">')}${field(T('mins'),'<input id="om" type="number" inputmode="numeric" min="0" step="5" placeholder="0">')}</div>`+field(T('reason'),'<input id="or">')+`<div class="row"><button class="big go" onclick="addOt()">➕ ${T('add')}</button></div>`+weeks()}
+ if(view==='leave')return title+`<div class="row">${field(T('dfrom'),'<input id="la" type="date">')}${field(T('dto'),'<input id="lb" type="date">')}</div>`+field(T('ltype'),`<select id="lt">${['paid','unpaid','other2'].map(k=>`<option value="${k}">${T(k)}</option>`).join('')}</select>`)+field(T('note'),'<input id="ln">')+`<div class="row"><button class="big go" onclick="sendLeave()">📤 ${T('ask2')}</button></div>`+list('leave',e=>`<bdi dir="ltr">${fr(e.a)} → ${fr(e.b)}</bdi> · ${e.t}`);
+ const n=get('boss','');
+ return title+`<div class="card"><div class="mu">${T('boss')}</div><h2>${esc(DATA.boss||'')}</h2>${n?`<div class="big" dir="ltr">${esc(n)}</div><a class="b go" style="display:flex;margin-top:8px" href="tel:${esc(n.replace(/[^\d+]/g,''))}">📞 ${T('call')}</a><a class="b fin" style="display:flex;margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/${intl(n)}">💬 WhatsApp</a>`:''}<div class="row"><button onclick="setBoss()">✏️ ${T('setnum')}</button></div></div>`}
+function reset(){ask(T('reset')+' ?',null,()=>{set('log'+dk+'-'+day,{});set(okey(),null);set('rep'+dk,[]);render()})}
+function ask(title,val,ok,long){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:#0009;z-index:99;display:flex;align-items:flex-start;justify-content:center;padding:15vh 16px';
+ d.innerHTML='<div style="background:var(--card);color:var(--tx);border-radius:14px;padding:16px;width:100%;max-width:420px"><b></b><div></div><div style="display:flex;gap:8px;margin-top:12px"><button class="b" data-n>✕</button><button class="b go" data-y>OK</button></div></div>';
+ d.querySelector('b').textContent=title;let f=null;
+ if(val!==null){f=document.createElement(long?'textarea':'input');f.value=val;if(long){f.rows=7;f.readOnly=true}f.style.cssText='width:100%;margin-top:10px;font-size:18px;padding:8px';d.querySelector('b').nextSibling.appendChild(f)}
+ if(!ok)d.querySelector('[data-n]').remove();
+ d.onclick=e=>{if(e.target.hasAttribute('data-y')){d.remove();ok&&ok(f?f.value:null)}else if(e.target.hasAttribute('data-n'))d.remove()};
+ document.body.appendChild(d);f&&f.select()}
+function setLang(v){lang=v;set('lang',v);render()}
+function load(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.S||!d.D)throw 0;localStorage.setItem('data',JSON.stringify(d));DATA=d;navigator.storage?.persist?.();view='home';render()}catch(e){ask('Fichier non reconnu',null,null)}};r.readAsText(f)}
+const picker=t=>`<label class="ph" style="display:block;margin:16px 0">📂 ${t}<input type="file" accept=".json,application/json" hidden onchange="load(this)"></label>`;
+function render(){if(!DATA){document.getElementById('app').innerHTML=`<div class="card" style="margin-top:20vh;text-align:center"><h2>NetTour</h2><div class="mu">Aucune tournée sur ce téléphone.</div>${picker('Charger ma tournée')}</div>`;document.getElementById('nav').style.display='none';return}
+ document.getElementById('nav').style.display='';document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';
+ let h=`<div class="row seg">${['fr','pt','ro','ar'].map(x=>`<button class="${x===lang?'on':''}" onclick="setLang('${x}')">${{fr:'Français',pt:'Português',ro:'Română',ar:'العربية'}[x]}</button>`).join('')}</div>`;
+ if(view==='tour'){const o=ordered(),l=log(),c=o.find(s=>!l[s.id]?.f);
+  h+=`<div class="row seg">${[['n','🗓️','normal'],['e','☀️','summer']].map(([v,i,k])=>`<button class="${season===v?'on':''}" onclick="setSeason('${v}')">${i} ${T(k)}</button>`).join('')}</div>`;
+  h+=`<div class="row seg">${T('days').map((d,i)=>`<button class="${day===i+1?'on':''}" onclick="day=${i+1};editing=null;render()">${d}</button>`).join('')}</div>`+monthly();
+  h+=`<div class="mu"><bdi dir="ltr">${o.filter(s=>l[s.id]?.f).length} / ${o.length}</bdi></div><div class="prog"><i style="width:${o.length?100*o.filter(s=>l[s.id]?.f).length/o.length:0}%"></i></div>`+(c?'':`<div class="card big">🎉 ${T('allDone')}</div>`)+'<div id="list">'+o.map(s=>`<div class="stop" data-id="${s.id}">${card(s,c&&s.id===c.id)}</div>`).join('')+'</div>';
+  h+=`<div class="row"><button class="go" onclick="recap()">📋 ${T('recap')}</button></div><div class="row"><button onclick="edit=!edit;editing=null;render()" class="${edit?'on':''}">⚙️ ${T('editTour')}</button><button onclick="reset()">🔄 ${T('reset')}</button></div>`}
+ else if(view==='order'||view==='report'){const names=[...new Set(ordered().map(s=>DATA.S[s.k][0]))];
+  h+=`<h2>${T(view)}</h2><div class="row"><select id="site">${names.map(n=>`<option${n===pre?' selected':''}>${n}</option>`).join('')}</select></div><div class="grid">${Object.entries(ITEMS[view]).map(([k,i])=>`<div class="tile"><button class="${qty[k]?'on':''}" onclick="keep(()=>add('${k}'))">${i}<small>${T(k)}${qty[k]?' ×'+qty[k]:''}</small></button>${qty[k]?`<button class="minus" aria-label="−" onclick="keep(()=>less('${k}'))">−</button>`:''}</div>`).join('')}</div><div class="row"><textarea id="note" rows="3" placeholder="${T('note')}" style="width:100%;font:inherit"></textarea></div>${view==='report'?`<div class="row"><label class="ph">📷 ${T('photo')}<input type="file" accept="image/*" capture="environment" hidden onchange="pick(this)"></label><label class="ph">🖼️ ${T('gallery')}<input type="file" accept="image/*" hidden onchange="pick(this)"></label></div>${photo?`<img src="${photo.u}" alt="" style="width:100%;max-height:220px;object-fit:contain;border-radius:12px">`:''}`:''}${photo?'':`<div class="row"><button class="big go" onclick="send(true)">✅ ${T('later')}</button></div>`}<div class="row"><button class="${photo?'big go':''}" onclick="send()">📤 ${T('now')}</button></div>${noted()}`}
+ if(!['tour','order','report'].includes(view))h+=page();
+ document.getElementById('app').innerHTML=h;
+ document.getElementById('nav').innerHTML=[['home','🏠'],['tour','🗺️'],['order','📦'],['report','⚠️']].map(([v,i])=>`<button class="${v===view||(v==='home'&&['ot','leave','contact'].includes(view))?'on':''}" aria-label="${T(v)}" onclick="go('${v}')">${i}<small>${T(v)}</small></button>`).join('')}
+function keep(f){const s=document.getElementById('site').value,n=document.getElementById('note').value;f();document.getElementById('site').value=s;document.getElementById('note').value=n}
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+setTimeout(()=>document.getElementById('splash')?.remove(),1900);
+</script></body></html>
